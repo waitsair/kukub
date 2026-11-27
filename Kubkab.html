@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KUKUB - Kubkab</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/jpeg" href="assets/images/favicon.jpg">
+</head>
+<body>
+
+    <!-- Твоя оригинальная шапка -->
+    <header class="header">
+        <div class="container">
+            <h1>Kukub</h1>
+            <nav class="nav">
+                <a href="index.html">Главная</a>
+                <a href="Streams.html">Не стримы</a>
+                <a href="Kubkab.html" class="active">Кубкаб</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Лента Shorts -->
+    <main class="shorts-feed">
+
+        <!-- ВИДЕО 1 -->
+        <div class="short-item">
+            <video src="assets/video/sample_video.mp4" loop playsinline></video>
+            <div class="short-overlay">
+                <h3>Вижить в зомби апокалипсисе</h3>
+                <p class="hashtags">#кубкаб #первое #шортс</p>
+            </div>
+        </div>
+
+        <!-- ВИДЕО 2 (копируй этот блок для новых видео) -->
+        <div class="short-item">
+            <video src="assets/video/minecraft-zombie-part2.mp4" loop playsinline></video>
+            <div class="short-overlay">
+                <h3>Вторая часть!</h3>
+                <p class="hashtags">#игры #момент #kukub</p>
+            </div>
+        </div>
+
+        <div class="short-item">
+            <video src="assets/video/minecraft-zombie-part3.mp4" loop playsinline></video>
+            <div class="short-overlay">
+                <h3> ТРЕТАЯ часть!</h3>
+                <p class="hashtags">#игры #момент #kukub</p>
+            </div>
+        </div>
+
+        
+    </main>
+
+    <script>
+        const videos = document.querySelectorAll('.short-item video');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const video = entry.target;
+                if (entry.isIntersecting) {
+                    video.currentTime = 0;
+                    video.play().catch(() => {});
+                } else {
+                    video.pause();
+                }
+            });
+        }, { threshold: 0.7 });
+
+        videos.forEach(video => {
+            observer.observe(video);
+            video.addEventListener('click', () => {
+                video.paused ? video.play() : video.pause();
+            });
+        });
+    </script>
+
+</body>
+</html>

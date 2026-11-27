@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KUKUB - Streams</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/jpeg" href="assets/images/favicon.jpg">
+    <style>
+        .stream-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 15px;
+            text-align: center;
+        }
+        .video-wrapper {
+            position: relative;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        video {
+            width: 100%;
+            display: block;
+            pointer-events: none; /* Запрещает клик по видео для паузы */
+        }
+        .live-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: #e62117;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 13px;
+            letter-spacing: 1px;
+            z-index: 2;
+        }
+        .sound-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            background: #333;
+            color: #fff;
+        }
+        .sound-btn:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>Kukub</h1>
+            <nav class="nav">
+                <a href="index.html">Главная</a>
+                <a href="Streams.html" class="active">Не стримы</a>
+                <a href="Kubkab.html">Кубкаб</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="stream-container">
+        <div class="video-wrapper">
+            <span class="live-badge">● ЭФИР</span>
+            <video id="liveStream" autoplay muted loop playsinline>
+                <source src="assets/video/1127.mp4" type="video/mp4">
+                Ваш браузер не поддерживает видео.
+            </video>
+        </div>
+        <button id="unmuteBtn" class="sound-btn">🔊 Включить звук</button>
+    </main>
+
+    <!-- Подвал сайта -->
+    <footer class="footer">
+        <div class="container">
+            <p>™kukub</p>
+        </div>
+    </footer>
+
+    <script>
+        const video = document.getElementById('liveStream');
+        const unmuteBtn = document.getElementById('unmuteBtn');
+
+        // Функция синхронизации по мировому времени
+        function syncVideo() {
+            if (video.duration && !isNaN(video.duration)) {
+                const nowSeconds = Date.now() / 1000;
+                const targetTime = nowSeconds % video.duration;
+                
+                // Перематываем, только если расхождение больше 1.5 секунд (чтобы не дергалось)
+                if (Math.abs(video.currentTime - targetTime) > 1.5) {
+                    video.currentTime = targetTime;
+                }
+            }
+        }
+
+        // Запускаем синхронизацию, когда видео загрузило данные о своей длине
+        video.addEventListener('loadedmetadata', () => {
+            syncVideo();
+            video.play();
+        });
+
+        // Защита от паузы: если пользователь поставит на паузу через клавиатуру или меню, видео сразу пойдет дальше
+        video.addEventListener('pause', () => {
+            if (!video.ended) {
+                video.play();
+            }
+        });
+
+        // Каждые 5 секунд проверяем, не отстал ли зритель (например, из-за плохого интернета или сворачивания вкладки)
+        setInterval(syncVideo, 5000);
+
+        // Управление звуком (браузеры блокируют автозапуск видео со звуком без клика)
+        unmuteBtn.addEventListener('click', () => {
+            video.muted = !video.muted;
+            unmuteBtn.textContent = video.muted ? '🔊 Включить звук' : '🔇 Выключить звук';
+            syncVideo();
+        });
+    </script>
+</body>
+</html>
